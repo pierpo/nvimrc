@@ -93,7 +93,7 @@ return {
 
   -- Icons, also for plugins that require nvim-web-devicons (lualine, telescope…)
   {
-    "echasnovski/mini.icons",
+    "nvim-mini/mini.icons",
     lazy = true,
     opts = {},
     init = function()

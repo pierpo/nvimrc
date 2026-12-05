@@ -3,7 +3,7 @@ return {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
-      "williamboman/mason.nvim",
+      "mason-org/mason.nvim",
       "saghen/blink.cmp",
       { "pmizio/typescript-tools.nvim", dependencies = { "nvim-lua/plenary.nvim" } },
       "dmmulroy/ts-error-translator.nvim",
@@ -96,7 +96,7 @@ return {
 
   -- Installs LSP servers / DAP adapters / formatters, and puts them on $PATH
   {
-    "williamboman/mason.nvim",
+    "mason-org/mason.nvim",
     cmd = "Mason",
     build = ":MasonUpdate",
     opts = {},

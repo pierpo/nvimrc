@@ -3,7 +3,7 @@ return {
   {
     "stevearc/oil.nvim",
     lazy = false,
-    dependencies = { "echasnovski/mini.icons" },
+    dependencies = { "nvim-mini/mini.icons" },
     keys = {
       { "-", "<cmd>Oil<CR>", desc = "Open parent directory" },
     },
