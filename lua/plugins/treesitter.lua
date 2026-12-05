@@ -18,6 +18,7 @@ return {
         "cpp",
         "css",
         "diff",
+        "dockerfile",
         "gdscript",
         "gitcommit",
         "html",
@@ -26,12 +27,15 @@ return {
         "json",
         "kotlin",
         "lua",
+        "make",
         "markdown",
         "markdown_inline",
         "python",
         "query",
         "regex",
+        "ruby",
         "rust",
+        "toml",
         "tsx",
         "typescript",
         "vim",
@@ -52,7 +56,15 @@ return {
             return
           end
           -- Fails silently when no parser exists for this filetype
-          pcall(vim.treesitter.start, buf)
+          if not pcall(vim.treesitter.start, buf) then
+            return
+          end
+          -- Treesitter indentation, for languages with an indents query (else the
+          -- filetype's own indent script stays)
+          local lang = vim.treesitter.language.get_lang(args.match)
+          if lang and vim.treesitter.query.get(lang, "indents") then
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
 
