@@ -1,42 +1,59 @@
-require("dapui").setup()
+local dap = require "dap"
+local dapui = require "dapui"
+
+dapui.setup()
 require("telescope").load_extension "dap"
 
-vim.api.nvim_set_keymap("v", "<leader>dk", ":lua require('dapui').eval()<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "<leader>dk", ":lua require('dapui').eval()<CR>", { noremap = true })
-vim.api.nvim_set_keymap("n", "<leader>db", ":lua require('dap').toggle_breakpoint()<CR>", {})
+vim.keymap.set({ "n", "v" }, "<leader>dk", dapui.eval, { desc = "DAP eval" })
+vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, { desc = "DAP toggle breakpoint" })
+vim.keymap.set("n", "<leader>du", dapui.toggle, { desc = "DAP toggle UI" })
+vim.keymap.set("n", "<F8>", dap.continue, { desc = "DAP continue" })
+vim.keymap.set("n", "<F10>", dap.step_over, { desc = "DAP step over" })
+vim.keymap.set("n", "<F11>", dap.step_into, { desc = "DAP step into" })
+vim.keymap.set("n", "<F12>", dap.step_out, { desc = "DAP step out" })
 
-vim.api.nvim_set_keymap("n", "<F8>", ":lua require('dap').continue()<CR>", {})
-vim.api.nvim_set_keymap("n", "<F10>", ":lua require('dap').step_over()<CR>", {})
-vim.api.nvim_set_keymap("n", "<F11>", ":lua require('dap').step_into()<CR>", {})
-vim.api.nvim_set_keymap("n", "<F12>", ":lua require('dap').step_out()<CR>", {})
-
-local dap = require "dap"
-
-dap.adapters.node2 = {
-  type = "executable",
-  command = "node",
-  args = { os.getenv "HOME" .. "/projects/vscode-node-debug2/out/src/nodeDebug.js" },
-}
-
-local nodeConf = {
-  {
-    name = "node",
-    type = "node2",
-    request = "attach",
-    hostname = "127.0.0.1",
-    port = "9229",
-    program = "${file}",
-    cwd = vim.fn.getcwd(),
-    sourceMaps = true,
-    protocol = "inspector",
-    console = "integratedTerminal",
+-- vscode-js-debug, installed with `:MasonInstall js-debug-adapter`
+dap.adapters["pwa-node"] = {
+  type = "server",
+  host = "localhost",
+  port = "${port}",
+  executable = {
+    command = vim.fn.exepath "js-debug-adapter" ~= "" and "js-debug-adapter"
+      or vim.fn.stdpath "data" .. "/mason/bin/js-debug-adapter",
+    args = { "${port}" },
   },
 }
 
-dap.configurations.typescript = nodeConf
-dap.configurations.typescriptreact = nodeConf
-dap.configurations.javascript = nodeConf
-dap.configurations.javascriptreact = nodeConf
+local js_configurations = {
+  {
+    name = "Attach (node --inspect, port 9229)",
+    type = "pwa-node",
+    request = "attach",
+    port = 9229,
+    cwd = "${workspaceFolder}",
+    sourceMaps = true,
+  },
+  {
+    name = "Pick a node process to attach",
+    type = "pwa-node",
+    request = "attach",
+    processId = require("dap.utils").pick_process,
+    cwd = "${workspaceFolder}",
+    sourceMaps = true,
+  },
+  {
+    name = "Launch current file",
+    type = "pwa-node",
+    request = "launch",
+    program = "${file}",
+    cwd = "${workspaceFolder}",
+    sourceMaps = true,
+  },
+}
+
+for _, ft in ipairs { "javascript", "javascriptreact", "typescript", "typescriptreact" } do
+  dap.configurations[ft] = js_configurations
+end
 
 vim.fn.sign_define("DapStopped", { text = "🟢", texthl = "", linehl = "", numhl = "" })
 vim.fn.sign_define("DapBreakpoint", { text = "⭕️", texthl = "", linehl = "", numhl = "" })
