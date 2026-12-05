@@ -17,8 +17,6 @@ return {
       end
       pcall(vim.keymap.del, "x", "gra")
 
-      local FLOAT = { border = "double" }
-
       local ESLINT_CONFIGS = {
         "eslint.config.js",
         "eslint.config.mjs",
@@ -71,21 +69,17 @@ return {
 
           map("n", "gd", vim.lsp.buf.declaration, "LSP declaration")
           map("n", "<c-]>", vim.lsp.buf.definition, "LSP definition")
-          map("n", "K", function()
-            vim.lsp.buf.hover(FLOAT)
-          end, "LSP hover")
           map("n", "gD", vim.lsp.buf.implementation, "LSP implementation")
-          map("n", "<c-e>", function()
-            vim.lsp.buf.signature_help(FLOAT)
-          end, "LSP signature help")
+          map("n", "<c-e>", vim.lsp.buf.signature_help, "LSP signature help")
           map("n", "1gD", vim.lsp.buf.type_definition, "LSP type definition")
           map("n", "gr", vim.lsp.buf.references, "LSP references")
           map("n", "gR", vim.lsp.buf.rename, "LSP rename")
+          -- The message shows up below the line (virtual_lines, see core/options.lua)
           map("n", "]g", function()
-            vim.diagnostic.jump { count = 1, float = FLOAT }
+            vim.diagnostic.jump { count = 1 }
           end, "Next diagnostic")
           map("n", "[g", function()
-            vim.diagnostic.jump { count = -1, float = FLOAT }
+            vim.diagnostic.jump { count = -1 }
           end, "Previous diagnostic")
           map("n", "gA", vim.lsp.buf.code_action, "LSP code action")
           map("v", "ga", function()

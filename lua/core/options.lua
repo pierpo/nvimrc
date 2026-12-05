@@ -17,6 +17,10 @@ opt.inccommand = "nosplit"
 opt.shortmess:append "c"
 opt.diffopt:append "vertical"
 opt.undofile = true
+opt.winborder = "double" -- floating windows: hover, signature help, diagnostics…
+
+-- Full diagnostic message below the cursor line only
+vim.diagnostic.config { virtual_lines = { current_line = true } }
 
 -- Indentation: 2 spaces
 opt.smartindent = true
