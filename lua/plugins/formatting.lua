@@ -14,7 +14,7 @@ local WEB_FILETYPES = {
 }
 
 return {
-  -- Format on save:
+  -- Format after save:
   -- - oxfmt, else prettierd, else stylua: each only when the project has its config file
   -- - then ESLint fixes when the eslint server is attached (project with an ESLint config)
   -- - otherwise, without any formatter, the language server (typescript-tools, lua_ls…)
@@ -45,9 +45,10 @@ return {
           prettierd = { require_cwd = true },
           stylua = { require_cwd = true },
         },
-        format_on_save = function(bufnr)
-          -- tsserver can take a few seconds to answer while it loads the project
-          local opts = { timeout_ms = 5000, lsp_format = "fallback" }
+        -- Asynchronous, after the write (then written again): no freeze while tsserver
+        -- loads the project. `<Leader>W` writes without formatting.
+        format_after_save = function(bufnr)
+          local opts = { lsp_format = "fallback" }
           if #vim.lsp.get_clients { bufnr = bufnr, name = "eslint" } > 0 then
             opts.lsp_format = "last"
             opts.filter = function(client)

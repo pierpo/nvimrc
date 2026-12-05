@@ -21,7 +21,7 @@ return {
           ["<C-p>"] = { "select_prev", "fallback" },
           ["<Down>"] = { "select_next", "fallback" },
           ["<Up>"] = { "select_prev", "fallback" },
-          ["<C-d>"] = { "scroll_documentation_up", "fallback" },
+          ["<C-b>"] = { "scroll_documentation_up", "fallback" },
           ["<C-f>"] = { "scroll_documentation_down", "fallback" },
         },
 
@@ -47,6 +47,9 @@ return {
             },
           },
         },
+
+        -- Signature help while typing a function's arguments
+        signature = { enabled = true },
 
         -- Command-line completion stays Neovim's
         cmdline = { enabled = false },

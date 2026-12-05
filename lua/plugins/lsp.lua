@@ -25,10 +25,9 @@ return {
             vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
           end
 
-          map("n", "gd", vim.lsp.buf.declaration, "LSP declaration")
-          map("n", "<c-]>", vim.lsp.buf.definition, "LSP definition")
+          -- <C-]> also goes to the definition: Neovim sets 'tagfunc' to the LSP
+          map("n", "gd", vim.lsp.buf.definition, "LSP definition")
           map("n", "gD", vim.lsp.buf.implementation, "LSP implementation")
-          map("n", "<c-e>", vim.lsp.buf.signature_help, "LSP signature help")
           map("n", "1gD", vim.lsp.buf.type_definition, "LSP type definition")
           map("n", "gr", vim.lsp.buf.references, "LSP references")
           map("n", "gR", vim.lsp.buf.rename, "LSP rename")
@@ -95,11 +94,42 @@ return {
     },
   },
 
-  -- Installs LSP servers / DAP adapters, and puts them on $PATH
+  -- Installs LSP servers / DAP adapters / formatters, and puts them on $PATH
   {
     "williamboman/mason.nvim",
     cmd = "Mason",
     build = ":MasonUpdate",
     opts = {},
+    config = function(_, opts)
+      require("mason").setup(opts)
+
+      -- Mason package -> its executable. Installed when the executable is missing
+      -- (neither from Mason nor from the system, e.g. Xcode's clangd).
+      -- Not from Mason: typescript-tools (project's typescript), flow (project's
+      -- flow-bin), gdscript (Godot editor).
+      local PACKAGES = {
+        ["lua-language-server"] = "lua-language-server",
+        ["clangd"] = "clangd",
+        ["rust-analyzer"] = "rust-analyzer",
+        ["kotlin-language-server"] = "kotlin-language-server",
+        ["harper-ls"] = "harper-ls",
+        ["eslint-lsp"] = "vscode-eslint-language-server",
+        ["js-debug-adapter"] = "js-debug-adapter",
+        ["stylua"] = "stylua",
+        ["prettierd"] = "prettierd",
+        ["oxfmt"] = "oxfmt",
+      }
+
+      local registry = require "mason-registry"
+      registry.refresh(vim.schedule_wrap(function()
+        for name, executable in pairs(PACKAGES) do
+          local ok, pkg = pcall(registry.get_package, name)
+          if ok and vim.fn.executable(executable) == 0 and not pkg:is_installed() then
+            vim.notify(("Mason: installing %s"):format(name))
+            pkg:install()
+          end
+        end
+      end))
+    end,
   },
 }
