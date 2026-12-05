@@ -11,9 +11,9 @@ return {
   },
 
   -- Utilities
-  "godlygeek/tabular",
-  "AndrewRadev/switch.vim",
-  "AndrewRadev/sideways.vim",
+  { "godlygeek/tabular", cmd = { "Tabularize", "AddTabularPattern", "AddTabularPipeline" } },
+  { "AndrewRadev/switch.vim", cmd = { "Switch", "SwitchReverse", "SwitchExtend" }, keys = { "gs" } },
+  { "AndrewRadev/sideways.vim", cmd = { "SidewaysLeft", "SidewaysRight", "SidewaysJumpLeft", "SidewaysJumpRight" } },
   "romainl/vim-qf",
   "arp242/jumpy.vim",
 
