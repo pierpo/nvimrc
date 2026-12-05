@@ -18,17 +18,21 @@ local on_attach = function(client, bufnr)
 
   buf_map("n", "gd", vim.lsp.buf.declaration)
   buf_map("n", "<c-]>", vim.lsp.buf.definition)
-  buf_map("n", "K", vim.lsp.buf.hover)
+  buf_map("n", "K", function()
+    vim.lsp.buf.hover { border = "double" }
+  end)
   buf_map("n", "gD", vim.lsp.buf.implementation)
-  buf_map("n", "<c-e>", vim.lsp.buf.signature_help)
+  buf_map("n", "<c-e>", function()
+    vim.lsp.buf.signature_help { border = "double" }
+  end)
   buf_map("n", "1gD", vim.lsp.buf.type_definition)
   buf_map("n", "gr", vim.lsp.buf.references)
   buf_map("n", "gR", vim.lsp.buf.rename)
   buf_map("n", "]g", function()
-    vim.diagnostic.goto_next({ float = { border = "double" } })
+    vim.diagnostic.jump({ count = 1, float = { border = "double" } })
   end)
   buf_map("n", "[g", function()
-    vim.diagnostic.goto_prev({ float = { border = "double" } })
+    vim.diagnostic.jump({ count = -1, float = { border = "double" } })
   end)
   buf_map("n", "gA", vim.lsp.buf.code_action)
   buf_map("v", "ga", function()
@@ -52,21 +56,21 @@ local on_attach = function(client, bufnr)
       group = vim.api.nvim_create_augroup("LspFormat" .. bufnr, { clear = true }),
       buffer = bufnr,
       callback = function()
-        vim.lsp.buf.format()
+        -- When none-ls (eslint_d) can format this buffer, let it be the only formatter,
+        -- otherwise typescript-tools and eslint_d both format on every save.
+        local formatters = vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/formatting" }
+        local has_null_ls = vim.iter(formatters):any(function(c)
+          return c.name == "null-ls"
+        end)
+        vim.lsp.buf.format {
+          bufnr = bufnr,
+          filter = function(c)
+            return not has_null_ls or c.name == "null-ls"
+          end,
+        }
       end,
     })
   end
-end
-
--- Borders for floating windows
-vim.lsp.handlers["textDocument/hover"] = function(err, result, ctx, config)
-  config = vim.tbl_deep_extend("force", config or {}, { border = "double" })
-  return vim.lsp.handlers.hover(err, result, ctx, config)
-end
-
-vim.lsp.handlers["textDocument/signatureHelp"] = function(err, result, ctx, config)
-  config = vim.tbl_deep_extend("force", config or {}, { border = "double" })
-  return vim.lsp.handlers.signature_help(err, result, ctx, config)
 end
 
 -- TypeScript

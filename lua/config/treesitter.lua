@@ -1,50 +1,58 @@
-require("ts_context_commentstring").setup {}
+-- nvim-treesitter (branch `main`): only installs parsers/queries.
+-- Highlighting is started by Neovim itself via `vim.treesitter.start()`.
+-- Incremental selection is built into Neovim 0.12: `an` / `in` / `]n` / `[n` in visual mode.
 
-require("nvim-treesitter.configs").setup {
-  -- context_commentstring = {
-  --   enable = true,
-  -- },
-  autotag = {
-    enable = true,
-  },
-  highlight = {
-    enable = true, -- false will disable the whole extension
-    disable = function(lang, bufnr)
-      -- Get the number of characters in the buffer
-      local char_count = vim.api.nvim_buf_get_offset(bufnr, vim.api.nvim_buf_line_count(bufnr))
-      -- Disable treesitter if the buffer has more than 500,000 characters
-      return char_count > 500000
-    end,
-  },
-  incremental_selection = {
-    enable = true,
-    keymaps = {
-      init_selection = "gnn",
-      node_incremental = "grn",
-      scope_incremental = "grc",
-      node_decremental = "grm",
-    },
-  },
-  indent = {
-    -- buggy for now, in typescript it makes the cursor go to col 0
-    enable = false,
-  },
-  playground = {
-    enable = true,
-    disable = {},
-    updatetime = 25, -- Debounced time for highlighting nodes in the playground from source code
-    persist_queries = false, -- Whether the query persists across vim sessions
-    keybindings = {
-      toggle_query_editor = "o",
-      toggle_hl_groups = "i",
-      toggle_injected_languages = "t",
-      toggle_anonymous_nodes = "a",
-      toggle_language_display = "I",
-      focus_language = "f",
-      unfocus_language = "F",
-      update = "R",
-      goto_node = "<cr>",
-      show_help = "?",
-    },
-  },
+local parsers = {
+  "bash",
+  "c",
+  "cpp",
+  "css",
+  "diff",
+  "gdscript",
+  "gitcommit",
+  "html",
+  "javascript",
+  "jsdoc",
+  "json",
+  "kotlin",
+  "lua",
+  "markdown",
+  "markdown_inline",
+  "python",
+  "query",
+  "regex",
+  "rust",
+  "tsx",
+  "typescript",
+  "vim",
+  "vimdoc",
+  "yaml",
 }
+
+require("nvim-treesitter").install(parsers)
+
+local MAX_CHARS = 500000
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("TreesitterStart", { clear = true }),
+  callback = function(args)
+    local buf = args.buf
+    local char_count = vim.api.nvim_buf_get_offset(buf, vim.api.nvim_buf_line_count(buf))
+    if char_count > MAX_CHARS then
+      return
+    end
+    -- Fails silently when no parser exists for this filetype
+    pcall(vim.treesitter.start, buf)
+  end,
+})
+
+-- Context-aware commentstring (JSX, embedded languages) for native `gc` commenting
+require("ts_context_commentstring").setup { enable_autocmd = false }
+local get_option = vim.filetype.get_option
+---@diagnostic disable-next-line: duplicate-set-field
+vim.filetype.get_option = function(filetype, option)
+  return option == "commentstring" and require("ts_context_commentstring.internal").calculate_commentstring()
+    or get_option(filetype, option)
+end
+
+require("nvim-ts-autotag").setup()

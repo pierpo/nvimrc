@@ -4,7 +4,7 @@ endfunction
 command PPGrepNodeModules call PPGrepNodeModules()
 
 function PPFzfNodeModules()
-  call feedkeys("\:Files node_modules\<CR>")
+  Telescope find_files cwd=node_modules no_ignore=true
 endfunction
 command PPFzfNodeModules call PPFzfNodeModules()
 

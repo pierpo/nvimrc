@@ -1,15 +1,18 @@
-COLORSCHEME = "tokyonight"
+local COLORSCHEME = "tokyonight"
 
-vim.g.tokyonight_sidebars = { "qf", "vista_kind", "terminal", "packer" }
-vim.g.tokyonight_colors = { border = "blue" }
+require("tokyonight").setup {
+  on_colors = function(colors)
+    colors.border = colors.blue
+  end,
+}
 
-vim.cmd([[colorscheme ]] .. COLORSCHEME)
+vim.cmd.colorscheme(COLORSCHEME)
 
 require("lualine").setup {
   options = {
     theme = COLORSCHEME,
-    section_separators = { "", "" },
-    component_separators = { "", "" },
+    section_separators = { left = "", right = "" },
+    component_separators = { left = "", right = "" },
     icons_enabled = true,
     globalstatus = true,
   },
