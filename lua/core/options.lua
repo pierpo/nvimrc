@@ -1,6 +1,7 @@
 local opt = vim.opt
 
 opt.scrolljump = 5
+opt.scrolloff = 5
 opt.foldmethod = "marker"
 
 opt.wildignore:append "*DS_Store*"
@@ -14,6 +15,10 @@ opt.showbreak = "↳ "
 opt.shortmess:append "c"
 opt.diffopt:append "vertical"
 opt.undofile = true
+opt.ignorecase = true
+opt.smartcase = true
+opt.splitright = true
+opt.splitbelow = true
 opt.winborder = "double" -- floating windows: hover, signature help, diagnostics…
 
 -- Full diagnostic message below the cursor line only
