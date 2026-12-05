@@ -1,6 +1,3 @@
--- Initialization
--- vim.cmd('scriptencoding utf-8')
-
 vim.g.mapleader = ","
 
 -- Autocommand group setup
@@ -62,7 +59,6 @@ vim.api.nvim_create_autocmd("CompleteDone", {
 
 -- Python provider (portable)
 vim.g.python3_host_prog = vim.fn.exepath "python3"
-vim.g.python_host_prog = vim.fn.exepath "python"
 
 -- Highlight on yank
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -96,7 +92,6 @@ vim.g.loaded_netrwPlugin = 1
 pcall(require, "config.lsp")
 pcall(require, "config.treesitter")
 pcall(require, "config.gitsigns")
-pcall(require, "config.formatter")
 pcall(require, "config.colorscheme-and-lualine")
 pcall(require, "config.telescope")
 pcall(require, "config.dap")
@@ -136,12 +131,3 @@ vim.keymap.set("n", "–", ":nohlsearch<CR>", { noremap = true, silent = true })
 
 -- Ctrl + - to dismiss notifications
 vim.keymap.set("n", "", ":lua require('notify').dismiss()<CR>", { noremap = true, silent = true }) -- Ctrl+_
-
--- Dirvish config (optional)
--- vim.api.nvim_create_autocmd("FileType", {
---   group = vimrc_group,
---   pattern = "dirvish",
---   callback = function()
---     vim.keymap.set("n", "t", 'ddO<Esc>:let @"=substitute(@", "\\n", "", "g")<CR>', { noremap = true, buffer = true })
---   end,
--- })

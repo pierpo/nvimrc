@@ -5,7 +5,7 @@ vim.api.nvim_set_keymap("v", "<leader>dk", ":lua require('dapui').eval()<CR>", {
 vim.api.nvim_set_keymap("n", "<leader>dk", ":lua require('dapui').eval()<CR>", { noremap = true })
 vim.api.nvim_set_keymap("n", "<leader>db", ":lua require('dap').toggle_breakpoint()<CR>", {})
 
-vim.api.nvim_set_keymap("n", "<F8>", ":lua require('dap').continue(); require('dapui')<CR>", {})
+vim.api.nvim_set_keymap("n", "<F8>", ":lua require('dap').continue()<CR>", {})
 vim.api.nvim_set_keymap("n", "<F10>", ":lua require('dap').step_over()<CR>", {})
 vim.api.nvim_set_keymap("n", "<F11>", ":lua require('dap').step_into()<CR>", {})
 vim.api.nvim_set_keymap("n", "<F12>", ":lua require('dap').step_out()<CR>", {})
@@ -18,7 +18,7 @@ dap.adapters.node2 = {
   args = { os.getenv "HOME" .. "/projects/vscode-node-debug2/out/src/nodeDebug.js" },
 }
 
-nodeConf = {
+local nodeConf = {
   {
     name = "node",
     type = "node2",

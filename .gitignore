@@ -1,7 +1,4 @@
-plugin/packer_compiled.lua
 colors
-plugged
-.netrwhist
 ginit.vim
 private.vim
 lazy-lock.json

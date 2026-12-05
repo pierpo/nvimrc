@@ -81,15 +81,3 @@ config.completion = {
 }
 
 cmp.setup(config)
-
-cmp.setup.cmdline {
-  mapping = cmp.mapping.preset.cmdline {
-    -- Your configuration here.
-  },
-}
-
--- local lspkind = require "lspkind"
--- cmp.setup {
---   formatting = {
---     format = lspkind.cmp_format { with_text = true, maxwidth = 50 },  },
--- }

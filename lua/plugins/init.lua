@@ -10,8 +10,6 @@ return {
     opts = {},
     -- Optional dependencies
     dependencies = { { "echasnovski/mini.icons", opts = {} } },
-    -- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if you prefer nvim-web-devicons
-    -- Lazy loading is not recommended because it is very tricky to make it work correctly in all situations.
     lazy = false,
   },
 
@@ -22,13 +20,12 @@ return {
   -- Utilities
   "godlygeek/tabular",
   "bronson/vim-trailing-whitespace",
-  "AndrewRadev/splitjoin.vim",
   "AndrewRadev/switch.vim",
   "AndrewRadev/sideways.vim",
   "romainl/vim-qf",
 
   -- Lualine
-  "hoob3rt/lualine.nvim",
+  "nvim-lualine/lualine.nvim",
 
   -- tpope plugins
   "tpope/vim-surround",
@@ -37,7 +34,6 @@ return {
   "tpope/vim-eunuch",
   "tpope/vim-abolish",
   "tpope/vim-fugitive",
-  "tpope/vim-commentary",
   "tpope/vim-rhubarb",
 
   -- text objects
@@ -55,11 +51,10 @@ return {
   -- motion
   "arp242/jumpy.vim",
 
-  -- colorschemes
-  "ChristianChiarulli/nvcode-color-schemes.vim",
-  "folke/tokyonight.nvim",
-  "catppuccin/nvim",
-  "projekt0n/github-nvim-theme",
+  -- colorschemes (alternatives are loaded on `:colorscheme`)
+  { "folke/tokyonight.nvim", priority = 1000 },
+  { "catppuccin/nvim", name = "catppuccin", lazy = true },
+  { "projekt0n/github-nvim-theme", lazy = true },
 
   -- Git
   "lewis6991/gitsigns.nvim",
@@ -68,9 +63,6 @@ return {
   -- treesitter
   { "nvim-treesitter/nvim-treesitter", branch = "main", build = ":TSUpdate" },
 
-  -- ranger
-  -- "kevinhwang91/rnvimr",
-
   -- LSP
   "neovim/nvim-lspconfig",
   "hrsh7th/cmp-nvim-lsp",
@@ -78,21 +70,15 @@ return {
   "hrsh7th/cmp-buffer",
   "hrsh7th/cmp-path",
   "hrsh7th/nvim-cmp",
-  { "williamboman/mason.nvim",      build = ":MasonUpdate" },
-  "onsails/lspkind-nvim",
-  "williamboman/mason-lspconfig.nvim",
+  { "williamboman/mason.nvim", build = ":MasonUpdate" },
 
   { "pmizio/typescript-tools.nvim", dependencies = { "nvim-lua/plenary.nvim", "neovim/nvim-lspconfig" } },
   "dmmulroy/ts-error-translator.nvim",
 
   -- Telescope
-  "nvim-lua/popup.nvim",
   "nvim-lua/plenary.nvim",
   "nvim-telescope/telescope.nvim",
   { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
-
-  -- formatter
-  "mhartington/formatter.nvim",
 
   -- UI/UX
   "nvim-tree/nvim-web-devicons",
@@ -100,8 +86,7 @@ return {
   "stevearc/dressing.nvim",
   "rcarriga/nvim-notify",
 
-  -- Comments
-  "numToStr/Comment.nvim",
+  -- Comments: native `gc`, made JSX/embedded-language aware
   "JoosepAlviste/nvim-ts-context-commentstring",
 
   -- DAP
@@ -114,11 +99,15 @@ return {
   "windwp/nvim-autopairs",
   "windwp/nvim-ts-autotag",
 
-  -- Treesitter-based smart join/split
+  -- Treesitter-based smart join/split (gS / gJ, like splitjoin.vim)
   {
     "Wansmer/treesj",
     dependencies = { "nvim-treesitter/nvim-treesitter" },
-    config = true,
+    keys = {
+      { "gS", "<cmd>TSJSplit<CR>", desc = "Split node" },
+      { "gJ", "<cmd>TSJJoin<CR>", desc = "Join node" },
+    },
+    opts = { use_default_keymaps = false, max_join_length = 1000 },
   },
 
   -- Better notifications / command-line UI
@@ -139,11 +128,9 @@ return {
     "hedyhli/outline.nvim",
     lazy = true,
     cmd = { "Outline", "OutlineOpen" },
-    keys = { -- Example mapping to toggle outline
+    keys = {
       { "<leader>o", "<cmd>Outline<CR>", desc = "Toggle outline" },
     },
-    opts = {
-      -- Your setup opts here
-    },
+    opts = {},
   },
 }
