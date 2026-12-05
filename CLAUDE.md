@@ -14,20 +14,19 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 
 ## Architecture
 
-**Entry point**: `init.lua` — sets leader key (`,`), vim options, global keymaps, and calls all config modules via `pcall(require, "config.*")`.
+**Entry point**: `init.lua` — sets leader key (`,`) then requires `lua/core/*`.
 
-**Plugin specifications**: `lua/plugins/init.lua` — single file listing all plugins for lazy.nvim.
+**Core** (`lua/core/`): `options.lua`, `keymaps.lua` (global, non-plugin keymaps), `autocmds.lua`, `lazy.lua` (lazy.nvim bootstrap + `import = "plugins"`).
 
-**Plugin configurations**: `lua/config/` — one file per plugin or concern:
-- `lazy.lua` — plugin manager bootstrap
-- `lsp.lua` — LSP servers, global `on_attach`, keymaps, none-ls/ESLint
-- `cmp.lua` — completion sources and formatting
-- `telescope.lua` — fuzzy finder keymaps
-- `treesitter.lua` — nvim-treesitter `main` branch: parser install + `vim.treesitter.start()` on FileType (requires a recent `tree-sitter` CLI); context-aware commentstring for native `gc`
-- `gitsigns.lua` — git hunk navigation and signs
+**Plugins** (`lua/plugins/`): each file returns a list of lazy.nvim specs, with the plugin's configuration inside the spec (`opts` / `config`) and its keymaps in `keys`. Plugins are lazy-loaded (`event`, `cmd`, `keys`) unless they cannot be:
+- `ui.lua` — TokyoNight (default colorscheme, loaded first), lualine, noice + nvim-notify, dressing, colorizer
+- `editor.lua` — oil (replaces netrw), tpope/text-object/utility Vim plugins, treesj (`gS`/`gJ`), outline
+- `git.lua` — fugitive, gitsigns (hunk navigation `]c`/`[c`, `ih`), git-conflict
+- `treesitter.lua` — nvim-treesitter `main` branch: parser install + `vim.treesitter.start()` on FileType (requires a recent `tree-sitter` CLI); context-aware commentstring for native `gc`; autotag
+- `lsp.lua` — mason, servers, `LspAttach` keymaps, format on save, typescript-tools, none-ls/eslint_d
+- `completion.lua` — nvim-cmp, LuaSnip (`:LuaSnippetEdit`), autopairs
+- `telescope.lua` — fuzzy finder and its keymaps
 - `dap.lua` — Node.js debugger (vscode-js-debug `pwa-node` adapter, installed via Mason)
-- `colorscheme-and-lualine.lua` — TokyoNight theme and status line
-- `oil.lua`, `autopairs.lua`, `snippets.lua`, `notify.lua`
 
 **Shared utilities**:
 - `lua/const/LSP_KIND.lua` — Nerd Font icon mappings for LSP symbol kinds
@@ -41,10 +40,10 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 
 ## Key Design Patterns
 
-- All plugin configs are loaded with `pcall` so failures don't break startup.
-- A single `LspAttach` autocmd in `lsp.lua` sets buffer-local keymaps and auto-format on save; when none-ls (eslint_d) can format a buffer it is the only formatter used.
+- Plugin configuration lives in its lazy.nvim spec; lazy.nvim reports config errors itself (no `pcall` wrappers).
+- A single `LspAttach` autocmd in `lua/plugins/lsp.lua` sets buffer-local keymaps and auto-format on save; when none-ls (eslint_d) can format a buffer it is the only formatter used.
 - TypeScript uses `typescript-tools.nvim` (not standard lspconfig); ESLint runs via none-ls/eslint_d.
-- The `Highlight` module in `lua/sugar/highlight.lua` is used for dynamic colorscheme-aware styling (e.g., in `cmp.lua`).
+- The `Highlight` module in `lua/sugar/highlight.lua` is used for dynamic colorscheme-aware styling (e.g., in `completion.lua`).
 - Indentation default: 2 spaces (expandtab). GDScript overrides to 4 spaces/noexpandtab in `ftplugin/gdscript.vim`.
 
 ## Configured LSP Servers
