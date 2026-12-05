@@ -19,17 +19,42 @@ return {
 
       local FLOAT = { border = "double" }
 
-      --- Format with none-ls (eslint_d) alone when it can format the buffer,
-      --- otherwise with whatever server supports formatting.
+      local ESLINT_CONFIGS = {
+        "eslint.config.js",
+        "eslint.config.mjs",
+        "eslint.config.cjs",
+        "eslint.config.ts",
+        "eslint.config.mts",
+        "eslint.config.cts",
+        ".eslintrc",
+        ".eslintrc.js",
+        ".eslintrc.cjs",
+        ".eslintrc.json",
+        ".eslintrc.yml",
+        ".eslintrc.yaml",
+      }
+
+      --- Whether an ESLint config exists in the buffer's directory or above
+      local function has_eslint_config(bufnr)
+        return vim.fs.root(bufnr, ESLINT_CONFIGS) ~= nil
+      end
+
+      --- Format with eslint_d (none-ls) alone when the project has an ESLint config,
+      --- otherwise with the language servers (typescript-tools, lua_ls…).
       local function format(bufnr)
-        local formatters = vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/formatting" }
-        local has_null_ls = vim.iter(formatters):any(function(c)
-          return c.name == "null-ls"
-        end)
+        local null_ls_can_format =
+          vim.iter(vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/formatting" }):any(
+            function(c)
+              return c.name == "null-ls"
+            end
+          )
+        local use_eslint = null_ls_can_format and has_eslint_config(bufnr)
         vim.lsp.buf.format {
           bufnr = bufnr,
+          -- tsserver can take a few seconds to answer while it loads the project
+          timeout_ms = 5000,
           filter = function(c)
-            return not has_null_ls or c.name == "null-ls"
+            return (c.name == "null-ls") == use_eslint
           end,
         }
       end
@@ -119,11 +144,19 @@ return {
 
       -- ESLint through eslint_d (diagnostics, code actions, formatting)
       local null_ls = require "null-ls"
+      -- Only run eslint_d in projects that have an ESLint config
+      local function eslint(source)
+        return source.with {
+          runtime_condition = function(params)
+            return has_eslint_config(params.bufnr)
+          end,
+        }
+      end
       null_ls.setup {
         sources = {
-          require "none-ls.diagnostics.eslint_d",
-          require "none-ls.code_actions.eslint_d",
-          require "none-ls.formatting.eslint_d",
+          eslint(require "none-ls.diagnostics.eslint_d"),
+          eslint(require "none-ls.code_actions.eslint_d"),
+          eslint(require "none-ls.formatting.eslint_d"),
         },
       }
     end,

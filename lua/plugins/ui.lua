@@ -86,7 +86,7 @@ return {
   -- Nicer vim.ui.select (Telescope) and vim.ui.input (floating window)
   { "stevearc/dressing.nvim", event = "VeryLazy" },
 
-  { "NvChad/nvim-colorizer.lua", event = { "BufReadPost", "BufNewFile" }, opts = {} },
+  { "catgoose/nvim-colorizer.lua", event = { "BufReadPost", "BufNewFile" }, opts = {} },
 
   { "nvim-tree/nvim-web-devicons", lazy = true },
 }
