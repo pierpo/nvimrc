@@ -6,7 +6,7 @@
 "   nnoremap <buffer><space>m :Dispatch grip --pass $GRIP -b %<cr>
 " endif
 
-noremap <silent> <leader>om :call OpenMarkdownPreview()<cr>
+nnoremap <buffer> <silent> <leader>om :call OpenMarkdownPreview()<cr>
 
 function! OpenMarkdownPreview() abort
   if exists('s:markdown_job_id')
