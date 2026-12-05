@@ -24,7 +24,7 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 - `git.lua` — fugitive, gitsigns (hunk navigation `]c`/`[c`, `ih`), git-conflict
 - `treesitter.lua` — nvim-treesitter `main` branch: parser install + `vim.treesitter.start()` on FileType (requires a recent `tree-sitter` CLI); context-aware commentstring for native `gc`; autotag
 - `lsp.lua` — mason, servers, `LspAttach` keymaps, typescript-tools, eslint LSP, lazydev
-- `formatting.lua` — conform.nvim format on save (prettierd / stylua when the project has their config, then ESLint fixes, else LSP)
+- `formatting.lua` — conform.nvim format on save (oxfmt, else prettierd, else stylua, each when the project has its config, then ESLint fixes, else LSP)
 - `completion.lua` — blink.cmp, LuaSnip (`:LuaSnippetEdit`), autopairs
 - `telescope.lua` — fuzzy finder and its keymaps
 - `dap.lua` — Node.js debugger (vscode-js-debug `pwa-node` adapter, installed via Mason)
@@ -42,7 +42,7 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 ## Key Design Patterns
 
 - Plugin configuration lives in its lazy.nvim spec; lazy.nvim reports config errors itself (no `pcall` wrappers).
-- A single `LspAttach` autocmd in `lua/plugins/lsp.lua` sets buffer-local keymaps. Format on save is conform.nvim's (`lua/plugins/formatting.lua`): prettierd/stylua only run when the project has their config file; when the eslint server is attached, its fixes run last and no other language server formats.
+- A single `LspAttach` autocmd in `lua/plugins/lsp.lua` sets buffer-local keymaps. Format on save is conform.nvim's (`lua/plugins/formatting.lua`): oxfmt, prettierd and stylua only run when the project has their config file (oxfmt first: it ignores .prettierrc); when the eslint server is attached, its fixes run last and no other language server formats.
 - TypeScript uses `typescript-tools.nvim` (not standard lspconfig); ESLint runs as a language server (`eslint`, vscode-eslint-language-server from Mason), attached only in projects with an ESLint config.
 - The `Highlight` module in `lua/sugar/highlight.lua` is used for dynamic colorscheme-aware styling (e.g., the completion kind icons in `completion.lua`).
 - Indentation default: 2 spaces (expandtab). GDScript overrides to 4 spaces/noexpandtab in `ftplugin/gdscript.vim`.
