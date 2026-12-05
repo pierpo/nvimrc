@@ -16,25 +16,10 @@ return {
       end
       pcall(vim.keymap.del, "x", "gra")
 
-      --- Format with ESLint alone when it is attached (the project has an ESLint config),
-      --- otherwise with the other language servers (typescript-tools, lua_ls…).
-      local function format(bufnr)
-        local use_eslint = #vim.lsp.get_clients { bufnr = bufnr, name = "eslint" } > 0
-        vim.lsp.buf.format {
-          bufnr = bufnr,
-          -- tsserver can take a few seconds to answer while it loads the project
-          timeout_ms = 5000,
-          filter = function(c)
-            return (c.name == "eslint") == use_eslint
-          end,
-        }
-      end
-
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
         callback = function(args)
           local bufnr = args.buf
-          local client = vim.lsp.get_client_by_id(args.data.client_id)
 
           local function map(mode, lhs, rhs, desc)
             vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
@@ -64,17 +49,6 @@ return {
           map("n", "<space>s", function()
             require("telescope.builtin").lsp_dynamic_workspace_symbols()
           end, "Workspace symbols")
-
-          -- Format on save, once per buffer whatever the number of attached clients
-          if client and client:supports_method("textDocument/formatting", bufnr) then
-            vim.api.nvim_create_autocmd("BufWritePre", {
-              group = vim.api.nvim_create_augroup("UserLspFormat" .. bufnr, { clear = true }),
-              buffer = bufnr,
-              callback = function()
-                format(bufnr)
-              end,
-            })
-          end
         end,
       })
 
