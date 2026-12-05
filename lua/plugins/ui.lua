@@ -73,6 +73,8 @@ return {
       presets = {
         lsp_doc_border = true,
       },
+      -- Signature help is blink.cmp's (completion.lua)
+      lsp = { signature = { enabled = false } },
       routes = {
         -- Macro recording as a notification; the other modes are in lualine
         {
