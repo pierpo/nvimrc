@@ -7,7 +7,6 @@ return {
       "hrsh7th/cmp-nvim-lsp",
       { "pmizio/typescript-tools.nvim", dependencies = { "nvim-lua/plenary.nvim" } },
       "dmmulroy/ts-error-translator.nvim",
-      { "nvimtools/none-ls.nvim", dependencies = { "nvim-lua/plenary.nvim", "nvimtools/none-ls-extras.nvim" } },
     },
     config = function()
       -- Neovim's default LSP mappings (grn, gra, grr, gri, grt, grx) would make `gr`
@@ -17,42 +16,16 @@ return {
       end
       pcall(vim.keymap.del, "x", "gra")
 
-      local ESLINT_CONFIGS = {
-        "eslint.config.js",
-        "eslint.config.mjs",
-        "eslint.config.cjs",
-        "eslint.config.ts",
-        "eslint.config.mts",
-        "eslint.config.cts",
-        ".eslintrc",
-        ".eslintrc.js",
-        ".eslintrc.cjs",
-        ".eslintrc.json",
-        ".eslintrc.yml",
-        ".eslintrc.yaml",
-      }
-
-      --- Whether an ESLint config exists in the buffer's directory or above
-      local function has_eslint_config(bufnr)
-        return vim.fs.root(bufnr, ESLINT_CONFIGS) ~= nil
-      end
-
-      --- Format with eslint_d (none-ls) alone when the project has an ESLint config,
-      --- otherwise with the language servers (typescript-tools, lua_ls…).
+      --- Format with ESLint alone when it is attached (the project has an ESLint config),
+      --- otherwise with the other language servers (typescript-tools, lua_ls…).
       local function format(bufnr)
-        local null_ls_can_format =
-          vim.iter(vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/formatting" }):any(
-            function(c)
-              return c.name == "null-ls"
-            end
-          )
-        local use_eslint = null_ls_can_format and has_eslint_config(bufnr)
+        local use_eslint = #vim.lsp.get_clients { bufnr = bufnr, name = "eslint" } > 0
         vim.lsp.buf.format {
           bufnr = bufnr,
           -- tsserver can take a few seconds to answer while it loads the project
           timeout_ms = 5000,
           filter = function(c)
-            return (c.name == "null-ls") == use_eslint
+            return (c.name == "eslint") == use_eslint
           end,
         }
       end
@@ -116,31 +89,23 @@ return {
       -- Grammar / spelling checker: in Markdown only (by default it also checks code comments)
       vim.lsp.config("harper_ls", { filetypes = { "markdown" } })
 
-      vim.lsp.enable { "lua_ls", "gdscript", "flow", "clangd", "rust_analyzer", "kotlin_language_server", "harper_ls" }
+      -- eslint: vscode-eslint-language-server, attaches only when the project has an ESLint config
+      vim.lsp.enable {
+        "lua_ls",
+        "gdscript",
+        "flow",
+        "clangd",
+        "rust_analyzer",
+        "kotlin_language_server",
+        "harper_ls",
+        "eslint",
+      }
 
       -- TypeScript / JavaScript: typescript-tools instead of ts_ls
       require("typescript-tools").setup {
         capabilities = require("cmp_nvim_lsp").default_capabilities(),
       }
       require("ts-error-translator").setup()
-
-      -- ESLint through eslint_d (diagnostics, code actions, formatting)
-      local null_ls = require "null-ls"
-      -- Only run eslint_d in projects that have an ESLint config
-      local function eslint(source)
-        return source.with {
-          runtime_condition = function(params)
-            return has_eslint_config(params.bufnr)
-          end,
-        }
-      end
-      null_ls.setup {
-        sources = {
-          eslint(require "none-ls.diagnostics.eslint_d"),
-          eslint(require "none-ls.code_actions.eslint_d"),
-          eslint(require "none-ls.formatting.eslint_d"),
-        },
-      }
     end,
   },
 
