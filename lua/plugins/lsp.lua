@@ -109,14 +109,6 @@ return {
       vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
 
       -- Server-specific settings (defaults come from nvim-lspconfig's lsp/*.lua)
-      vim.lsp.config("lua_ls", {
-        settings = {
-          Lua = {
-            diagnostics = { globals = { "vim" } },
-          },
-        },
-      })
-
       vim.lsp.config("kotlin_language_server", {
         root_markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", ".git" },
       })
@@ -154,6 +146,17 @@ return {
         },
       }
     end,
+  },
+
+  -- Neovim API and plugin types for lua_ls, in this config's Lua files
+  {
+    "folke/lazydev.nvim",
+    ft = "lua",
+    opts = {
+      library = {
+        { path = "${3rd}/luv/library", words = { "vim%.uv" } },
+      },
+    },
   },
 
   -- Installs LSP servers / DAP adapters, and puts them on $PATH
