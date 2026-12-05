@@ -48,4 +48,4 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 
 ## Configured LSP Servers
 
-`lua_ls`, `typescript-tools` (TS/JS), `gdscript` (Godot), `flow`, `clangd` (C/C++), `rust_analyzer`, `kotlin_language_server`, `prosemd-lsp` (Markdown).
+`lua_ls`, `typescript-tools` (TS/JS), `gdscript` (Godot), `flow`, `clangd` (C/C++), `rust_analyzer`, `kotlin_language_server`, `harper_ls` (Markdown grammar).

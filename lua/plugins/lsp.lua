@@ -113,14 +113,10 @@ return {
         root_markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", ".git" },
       })
 
-      -- prosemd-lsp (Markdown prose linter) is not shipped by nvim-lspconfig
-      vim.lsp.config("prosemd", {
-        cmd = { "prosemd-lsp", "--stdio" },
-        filetypes = { "markdown" },
-        root_markers = { ".git" },
-      })
+      -- Grammar / spelling checker: in Markdown only (by default it also checks code comments)
+      vim.lsp.config("harper_ls", { filetypes = { "markdown" } })
 
-      vim.lsp.enable { "lua_ls", "gdscript", "flow", "clangd", "rust_analyzer", "kotlin_language_server", "prosemd" }
+      vim.lsp.enable { "lua_ls", "gdscript", "flow", "clangd", "rust_analyzer", "kotlin_language_server", "harper_ls" }
 
       -- TypeScript / JavaScript: typescript-tools instead of ts_ls
       require("typescript-tools").setup {
