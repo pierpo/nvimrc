@@ -74,9 +74,14 @@ return {
         lsp_doc_border = true,
       },
       routes = {
+        -- Macro recording as a notification; the other modes are in lualine
         {
           view = "notify",
+          filter = { event = "msg_showmode", find = "recording" },
+        },
+        {
           filter = { event = "msg_showmode" },
+          opts = { skip = true },
         },
       },
     },
