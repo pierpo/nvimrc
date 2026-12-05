@@ -12,7 +12,6 @@ return {
 
   -- Utilities
   "godlygeek/tabular",
-  "bronson/vim-trailing-whitespace",
   "AndrewRadev/switch.vim",
   "AndrewRadev/sideways.vim",
   "romainl/vim-qf",

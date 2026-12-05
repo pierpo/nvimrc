@@ -12,6 +12,9 @@ opt.signcolumn = "yes"
 opt.showmatch = true
 opt.linebreak = true
 opt.showbreak = "↳ "
+-- Show trailing whitespace and non-breaking spaces, not tabs
+opt.list = true
+opt.listchars = { tab = "  ", trail = "·", nbsp = "␣" }
 opt.shortmess:append "c"
 opt.diffopt:append "vertical"
 opt.undofile = true
