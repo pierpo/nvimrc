@@ -4,16 +4,13 @@ opt.scrolljump = 5
 opt.foldmethod = "marker"
 
 opt.wildignore:append "*DS_Store*"
-opt.wildoptions = "pum"
 
 opt.mouse = "a"
 opt.number = true
 opt.signcolumn = "yes"
-opt.termguicolors = true
 opt.showmatch = true
 opt.linebreak = true
 opt.showbreak = "↳ "
-opt.inccommand = "nosplit"
 opt.shortmess:append "c"
 opt.diffopt:append "vertical"
 opt.undofile = true
