@@ -1,6 +1,32 @@
 return {
-  "tpope/vim-fugitive",
-  "tpope/vim-rhubarb",
+  -- Loaded on its commands; rhubarb adds :GBrowse for GitHub
+  {
+    "tpope/vim-fugitive",
+    dependencies = { "tpope/vim-rhubarb" },
+    cmd = {
+      "G",
+      "Git",
+      "Gedit",
+      "Gsplit",
+      "Gvsplit",
+      "Gtabedit",
+      "Gdiffsplit",
+      "Gvdiffsplit",
+      "Ghdiffsplit",
+      "Gread",
+      "Gwrite",
+      "Ggrep",
+      "Glgrep",
+      "Gclog",
+      "Gllog",
+      "GMove",
+      "GRename",
+      "GDelete",
+      "GRemove",
+      "GUnlink",
+      "GBrowse",
+    },
+  },
 
   {
     "lewis6991/gitsigns.nvim",
