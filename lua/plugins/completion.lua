@@ -1,99 +1,82 @@
 return {
   {
-    "hrsh7th/nvim-cmp",
+    "saghen/blink.cmp",
+    version = "1.*", -- release tag: downloads the prebuilt fuzzy matcher
     event = "InsertEnter",
-    dependencies = {
-      "hrsh7th/cmp-nvim-lsp",
-      "hrsh7th/cmp-nvim-lua",
-      "hrsh7th/cmp-buffer",
-      "hrsh7th/cmp-path",
-      "saadparwaiz1/cmp_luasnip",
-      "L3MON4D3/LuaSnip",
-    },
-    config = function()
-      local cmp = require "cmp"
-
-      local COMPLETION_KIND = require("const.LSP_KIND").Completion
-      require("sugar.highlight").colorscheme(function(h)
-        local base = h.bg("Pmenu", { "NormalFloat", "Normal" })
-        for kind, _ in pairs(COMPLETION_KIND) do
-          local inherit = ("CmpItemKind%s"):format(kind)
-          local group = ("%sIcon"):format(inherit)
-          local fallback = { ("@%s"):format(kind:lower()), "CmpItemKindDefault" }
-          local bg = h.blend(h.fg(inherit, fallback), base, 0.15)
-          h.set(group, { inherit = inherit, bg = bg })
-        end
-      end)
-
-      local config = {}
-      local formatting = {}
-      formatting.fields = { "kind", "abbr", "menu" }
-      formatting.format = function(entry, item)
-        local kind = item.kind
-        local kind_hl_group = ("CmpItemKind%s"):format(kind)
-
-        item.kind_hl_group = ("%sIcon"):format(kind_hl_group)
-        item.kind = (" %s "):format(COMPLETION_KIND[kind].icon)
-
-        local source = entry.source.name
-        if source == "nvim_lsp" or source == "path" then
-          item.menu_hl_group = kind_hl_group
-        else
-          item.menu_hl_group = "Comment"
-        end
-        item.menu = kind
-
-        if source == "buffer" then
-          item.menu_hl_group = nil
-          item.menu = nil
-        end
-
-        local half_win_width = math.floor(vim.api.nvim_win_get_width(0) * 0.5)
-        if vim.api.nvim_strwidth(item.abbr) > half_win_width then
-          item.abbr = ("%s…"):format(item.abbr:sub(1, half_win_width))
-        end
-
-        if item.menu then -- Add exta space to visually differentiate `abbr` and `menu`
-          item.abbr = ("%s "):format(item.abbr)
-        end
-
-        return item
+    dependencies = { "L3MON4D3/LuaSnip" },
+    opts = function()
+      local kind_icons = {}
+      for kind, def in pairs(require("const.LSP_KIND").Completion) do
+        kind_icons[kind] = def.icon
       end
 
-      config.formatting = formatting
+      return {
+        keymap = {
+          preset = "none",
+          ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+          ["<C-e>"] = { "hide", "fallback" },
+          ["<CR>"] = { "accept", "fallback" },
+          ["<C-y>"] = { "select_and_accept", "fallback" },
+          ["<C-n>"] = { "select_next", "fallback" },
+          ["<C-p>"] = { "select_prev", "fallback" },
+          ["<Down>"] = { "select_next", "fallback" },
+          ["<Up>"] = { "select_prev", "fallback" },
+          ["<C-d>"] = { "scroll_documentation_up", "fallback" },
+          ["<C-f>"] = { "scroll_documentation_down", "fallback" },
+        },
 
-      config.snippet = {
-        expand = function(args)
-          require("luasnip").lsp_expand(args.body)
-        end,
+        appearance = { kind_icons = kind_icons },
+
+        completion = {
+          -- First item selected, inserted only on <CR>
+          list = { selection = { preselect = true, auto_insert = false } },
+          documentation = { auto_show = true },
+          menu = {
+            draw = {
+              columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "kind" } },
+              components = {
+                kind_icon = {
+                  text = function(ctx)
+                    return (" %s "):format(ctx.kind_icon)
+                  end,
+                  highlight = function(ctx)
+                    return ("BlinkCmpKind%sIcon"):format(ctx.kind)
+                  end,
+                },
+              },
+            },
+          },
+        },
+
+        -- Command-line completion stays Neovim's
+        cmdline = { enabled = false },
+
+        snippets = { preset = "luasnip" },
+
+        sources = {
+          default = { "lsp", "path", "snippets", "buffer" },
+          per_filetype = { lua = { inherit_defaults = true, "lazydev" } },
+          providers = {
+            lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
+          },
+        },
       }
+    end,
+    config = function(_, opts)
+      require("blink.cmp").setup(opts)
 
-      config.sources = {
-        { name = "nvim_lsp" },
-        { name = "nvim_lua" },
-        { name = "buffer" },
-        { name = "path" },
-        { name = "luasnip" },
-      }
-
-      config.window = {
-        completion = cmp.config.window.bordered(),
-        documentation = cmp.config.window.bordered(),
-      }
-
-      config.mapping = cmp.mapping.preset.insert {
-        ["<C-d>"] = cmp.mapping.scroll_docs(-4),
-        ["<C-f>"] = cmp.mapping.scroll_docs(4),
-        ["<C-Space>"] = cmp.mapping.complete(),
-        ["<C-e>"] = cmp.mapping.close(),
-        ["<CR>"] = cmp.mapping.confirm { select = true },
-      }
-
-      config.completion = {
-        completeopt = "menu,menuone,noinsert",
-      }
-
-      cmp.setup(config)
+      -- After setup, which defines the BlinkCmpKind* groups
+      local COMPLETION_KIND = require("const.LSP_KIND").Completion
+      -- Kind icon on a tinted background: the kind's color blended over the menu's
+      require("sugar.highlight").colorscheme(function(h)
+        local base = h.bg("BlinkCmpMenu", { "Pmenu", "NormalFloat", "Normal" })
+        for kind, _ in pairs(COMPLETION_KIND) do
+          local inherit = ("BlinkCmpKind%s"):format(kind)
+          local fallback = { ("@%s"):format(kind:lower()), "BlinkCmpKind", "Normal" }
+          local bg = h.blend(h.fg(inherit, fallback), base, 0.15)
+          h.set(("%sIcon"):format(inherit), { inherit = inherit, bg = bg })
+        end
+      end)
     end,
   },
 
@@ -112,14 +95,10 @@ return {
     end,
   },
 
+  -- Brackets after a completed function are added by blink.cmp (auto_brackets)
   {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
-    dependencies = { "hrsh7th/nvim-cmp" },
-    config = function()
-      require("nvim-autopairs").setup { check_ts = true }
-      local cmp_autopairs = require "nvim-autopairs.completion.cmp"
-      require("cmp").event:on("confirm_done", cmp_autopairs.on_confirm_done { map_char = { tex = "" } })
-    end,
+    opts = { check_ts = true },
   },
 }

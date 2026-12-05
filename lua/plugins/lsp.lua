@@ -4,7 +4,7 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
       "williamboman/mason.nvim",
-      "hrsh7th/cmp-nvim-lsp",
+      "saghen/blink.cmp",
       { "pmizio/typescript-tools.nvim", dependencies = { "nvim-lua/plenary.nvim" } },
       "dmmulroy/ts-error-translator.nvim",
     },
@@ -52,8 +52,9 @@ return {
         end,
       })
 
-      -- Completion capabilities from nvim-cmp for every server
-      vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
+      -- Completion capabilities from blink.cmp for every server
+      local capabilities = require("blink.cmp").get_lsp_capabilities()
+      vim.lsp.config("*", { capabilities = capabilities })
 
       -- Server-specific settings (defaults come from nvim-lspconfig's lsp/*.lua)
       vim.lsp.config("kotlin_language_server", {
@@ -77,7 +78,7 @@ return {
 
       -- TypeScript / JavaScript: typescript-tools instead of ts_ls
       require("typescript-tools").setup {
-        capabilities = require("cmp_nvim_lsp").default_capabilities(),
+        capabilities = capabilities,
       }
       require("ts-error-translator").setup()
     end,
