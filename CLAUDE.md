@@ -36,7 +36,7 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 
 **Snippets**: `snippets/` — LuaSnip in vim-snipmate format. Edit with `:LuaSnippetEdit`.
 
-**Custom commands**: `plugin/pierpo.vim` — defines `:PPConflicts`, `:PPOpenTest`, `:PPWatchTests`, and `<Leader>test`.
+**Custom commands**: `plugin/pierpo.lua` — defines `:PPConflicts`, `:PPOpenTest`, `:PPWatchTests`, and `<Leader>test`.
 
 ## Key Design Patterns
 
