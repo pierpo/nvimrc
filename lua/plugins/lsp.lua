@@ -51,14 +51,11 @@ return {
         end,
       })
 
-      -- Completion capabilities from blink.cmp for every server
+      -- Completion capabilities: blink.cmp sets them for every vim.lsp.config server
+      -- itself (its plugin/ file); typescript-tools, set up separately, needs them passed.
       local capabilities = require("blink.cmp").get_lsp_capabilities()
-      vim.lsp.config("*", { capabilities = capabilities })
 
       -- Server-specific settings (defaults come from nvim-lspconfig's lsp/*.lua)
-      vim.lsp.config("kotlin_language_server", {
-        root_markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", ".git" },
-      })
 
       -- Grammar / spelling checker: in Markdown only (by default it also checks code comments)
       vim.lsp.config("harper_ls", { filetypes = { "markdown" } })
@@ -70,7 +67,7 @@ return {
         "flow",
         "clangd",
         "rust_analyzer",
-        "kotlin_language_server",
+        "kotlin_lsp", -- JetBrains' official server
         "harper_ls",
         "eslint",
       }
@@ -111,7 +108,7 @@ return {
         ["lua-language-server"] = "lua-language-server",
         ["clangd"] = "clangd",
         ["rust-analyzer"] = "rust-analyzer",
-        ["kotlin-language-server"] = "kotlin-language-server",
+        ["kotlin-lsp"] = "intellij-server",
         ["harper-ls"] = "harper-ls",
         ["eslint-lsp"] = "vscode-eslint-language-server",
         ["js-debug-adapter"] = "js-debug-adapter",
