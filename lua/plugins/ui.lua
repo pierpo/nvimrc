@@ -1,19 +1,39 @@
 return {
-  -- Colorschemes: tokyonight is the default, the others load on `:colorscheme`
+  -- Colorschemes: catppuccin is the default, the others load on `:colorscheme`
   {
-    "folke/tokyonight.nvim",
+    "catppuccin/nvim",
+    name = "catppuccin",
     lazy = false,
     priority = 1000,
-    config = function()
-      require("tokyonight").setup {
-        on_colors = function(colors)
-          colors.border = colors.blue
-        end,
-      }
-      vim.cmd.colorscheme "tokyonight"
+    opts = {
+      flavour = "mocha",
+      integrations = {
+        blink_cmp = true,
+        gitsigns = true,
+        treesitter = true,
+        telescope = { enabled = true },
+        native_lsp = { enabled = true },
+        noice = true,
+        notify = true,
+        mason = true,
+        dap = true,
+        dap_ui = true,
+      },
+    },
+    config = function(_, opts)
+      require("catppuccin").setup(opts)
+      vim.cmd.colorscheme "catppuccin"
     end,
   },
-  { "catppuccin/nvim", name = "catppuccin", lazy = true },
+  {
+    "folke/tokyonight.nvim",
+    lazy = true,
+    opts = {
+      on_colors = function(colors)
+        colors.border = colors.blue
+      end,
+    },
+  },
   { "projekt0n/github-nvim-theme", lazy = true },
 
   {
@@ -21,7 +41,8 @@ return {
     event = "VeryLazy",
     opts = {
       options = {
-        theme = "tokyonight",
+        -- catppuccin registers its lualine theme under this name; it follows the flavour
+        theme = "catppuccin-nvim",
         section_separators = { left = "", right = "" },
         component_separators = { left = "", right = "" },
         icons_enabled = true,

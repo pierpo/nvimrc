@@ -19,7 +19,7 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 **Core** (`lua/core/`): `options.lua`, `keymaps.lua` (global, non-plugin keymaps), `autocmds.lua`, `lazy.lua` (lazy.nvim bootstrap + `import = "plugins"`).
 
 **Plugins** (`lua/plugins/`): each file returns a list of lazy.nvim specs, with the plugin's configuration inside the spec (`opts` / `config`) and its keymaps in `keys`. Plugins are lazy-loaded (`event`, `cmd`, `keys`) unless they cannot be:
-- `ui.lua` — TokyoNight (default colorscheme, loaded first), lualine, noice + nvim-notify, colorizer, mini.icons
+- `ui.lua` — Catppuccin mocha (default colorscheme, loaded first; TokyoNight and github-theme on `:colorscheme`), lualine, noice + nvim-notify, colorizer, mini.icons
 - `editor.lua` — oil (replaces netrw), tpope/text-object/utility Vim plugins, treesj (`gS`/`gJ`), outline
 - `git.lua` — fugitive (loaded on its commands), gitsigns (hunk navigation `]c`/`[c`, `ih`), git-conflict
 - `treesitter.lua` — nvim-treesitter `main` branch: parser install + `vim.treesitter.start()` and treesitter `indentexpr` on FileType (requires a recent `tree-sitter` CLI); context-aware commentstring for native `gc`; autotag
