@@ -59,6 +59,19 @@ return {
         end, { desc = "Previous hunk" })
 
         map({ "o", "x" }, "ih", gs.select_hunk, { desc = "Hunk" })
+
+        map("n", "<leader>hs", gs.stage_hunk, { desc = "Stage/unstage hunk" })
+        map("n", "<leader>hr", gs.reset_hunk, { desc = "Reset hunk" })
+        map("x", "<leader>hs", function()
+          gs.stage_hunk { vim.fn.line ".", vim.fn.line "v" }
+        end, { desc = "Stage selected lines" })
+        map("x", "<leader>hr", function()
+          gs.reset_hunk { vim.fn.line ".", vim.fn.line "v" }
+        end, { desc = "Reset selected lines" })
+        map("n", "<leader>hp", gs.preview_hunk, { desc = "Preview hunk" })
+        map("n", "<leader>hb", function()
+          gs.blame_line { full = true }
+        end, { desc = "Blame line" })
       end,
     },
   },
