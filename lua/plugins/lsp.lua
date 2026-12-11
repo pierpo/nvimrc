@@ -28,7 +28,10 @@ return {
           -- <C-]> also goes to the definition: Neovim sets 'tagfunc' to the LSP
           map("n", "gd", vim.lsp.buf.definition, "LSP definition")
           map("n", "gD", vim.lsp.buf.implementation, "LSP implementation")
-          map("n", "1gD", vim.lsp.buf.type_definition, "LSP type definition")
+          map("n", "gy", vim.lsp.buf.type_definition, "LSP type definition")
+          map("n", "<leader>i", function()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = bufnr }, { bufnr = bufnr })
+          end, "Toggle inlay hints")
           map("n", "gr", vim.lsp.buf.references, "LSP references")
           map("n", "gR", vim.lsp.buf.rename, "LSP rename")
           -- The message shows up below the line (virtual_lines, see core/options.lua)

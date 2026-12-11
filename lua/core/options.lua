@@ -2,7 +2,14 @@ local opt = vim.opt
 
 opt.scrolljump = 5
 opt.scrolloff = 5
-opt.foldmethod = "marker"
+opt.foldmethod = "expr"
+opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+opt.foldlevelstart = 99
+opt.updatetime = 250
+opt.timeoutlen = 400
+opt.cursorline = true
+opt.inccommand = "split"
+opt.breakindent = true
 
 opt.wildignore:append "*DS_Store*"
 
@@ -25,7 +32,7 @@ opt.splitbelow = true
 opt.winborder = "double" -- floating windows: hover, signature help, diagnostics…
 
 -- Full diagnostic message below the cursor line only
-vim.diagnostic.config { virtual_lines = { current_line = true } }
+vim.diagnostic.config { virtual_lines = { current_line = true }, severity_sort = true }
 
 -- Indentation: 2 spaces
 opt.smartindent = true
