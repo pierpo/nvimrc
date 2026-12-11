@@ -25,15 +25,48 @@ return {
     "Julian/vim-textobj-variable-segment",
     dependencies = { "kana/vim-textobj-user" },
   },
-  -- ii/ai (indent) and il/al (line), as vim-indent-object / vim-textobj-line had them
+  -- Queries for the function/class text objects below, and ]f / [f motions
+  {
+    "nvim-treesitter/nvim-treesitter-textobjects",
+    branch = "main",
+    keys = {
+      {
+        "]f",
+        function()
+          require("nvim-treesitter-textobjects.move").goto_next_start("@function.outer", "textobjects")
+        end,
+        mode = { "n", "x", "o" },
+        desc = "Next function",
+      },
+      {
+        "[f",
+        function()
+          require("nvim-treesitter-textobjects.move").goto_previous_start("@function.outer", "textobjects")
+        end,
+        mode = { "n", "x", "o" },
+        desc = "Previous function",
+      },
+    },
+    opts = { move = { set_jumps = true } },
+  },
+
+  -- ii/ai (indent) and il/al (line), as vim-indent-object / vim-textobj-line had them;
+  -- if/af (function definition), ic/ac (class), iF/aF (function call)
   {
     "nvim-mini/mini.ai",
     event = "VeryLazy",
-    dependencies = { "nvim-mini/mini.extra" },
+    dependencies = { "nvim-mini/mini.extra", "nvim-treesitter/nvim-treesitter-textobjects" },
     opts = function()
+      local ai = require "mini.ai"
       local spec = require("mini.extra").gen_ai_spec
       return {
-        custom_textobjects = { i = spec.indent(), l = spec.line() },
+        custom_textobjects = {
+          i = spec.indent(),
+          l = spec.line(),
+          f = ai.gen_spec.treesitter { a = "@function.outer", i = "@function.inner" },
+          c = ai.gen_spec.treesitter { a = "@class.outer", i = "@class.inner" },
+          F = ai.gen_spec.function_call(),
+        },
         -- Default around_last/inside_last (al/il) would shadow the line object
         mappings = { around_last = "aN", inside_last = "iN" },
         n_lines = 100,
