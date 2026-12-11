@@ -45,10 +45,10 @@ return {
           map("v", "ga", function()
             vim.lsp.buf.code_action { context = { only = { "quickfix", "refactor" }, diagnostics = {} } }
           end, "LSP code action (range)")
-          map("n", "<space>a", function()
+          map("n", "<leader>a", function()
             require("telescope.builtin").diagnostics { bufnr = 0 }
           end, "Buffer diagnostics")
-          map("n", "<space>s", function()
+          map("n", "<leader>s", function()
             require("telescope.builtin").lsp_dynamic_workspace_symbols()
           end, "Workspace symbols")
         end,

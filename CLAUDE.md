@@ -14,7 +14,7 @@ To apply plugin changes: open Neovim and run `:Lazy sync`. To format Lua files: 
 
 ## Architecture
 
-**Entry point**: `init.lua` — sets leader key (`,`) then requires `lua/core/*`.
+**Entry point**: `init.lua` — sets leader key (Space, local leader `,`) then requires `lua/core/*`.
 
 **Core** (`lua/core/`): `options.lua`, `keymaps.lua` (global, non-plugin keymaps), `autocmds.lua`, `lazy.lua` (lazy.nvim bootstrap + `import = "plugins"`).
 
