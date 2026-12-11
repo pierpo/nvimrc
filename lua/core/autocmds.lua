@@ -6,3 +6,9 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     vim.hl.on_yank { higroup = "IncSearch", timeout = 700 }
   end,
 })
+
+-- Reload files changed outside Neovim (other tools, git checkout)
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "TermClose" }, {
+  group = group,
+  command = "silent! checktime",
+})
